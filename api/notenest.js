@@ -4,9 +4,9 @@ import {createStore} from '../server/store.js';
 let store;
 
 function getStore() {
-  const url = process.env.DATABASE_URL;
+  const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
   if (!url) {
-    throw Object.assign(new Error('NoteNest storage is unavailable. Configure DATABASE_URL on Vercel.'), {status: 503});
+    throw Object.assign(new Error('NoteNest storage is unavailable. Connect a PostgreSQL database to this Vercel project.'), {status: 503});
   }
 
   store ??= createStore(url).catch(error => {

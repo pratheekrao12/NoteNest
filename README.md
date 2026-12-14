@@ -78,7 +78,7 @@ Unit/storage tests run without npm dependencies on Node 22.13+. Integration test
 
 ## Deploy to Vercel
 
-Import the repository as a Vite project. Connect a PostgreSQL database and set its connection string as `DATABASE_URL` in the Vercel project environment, then redeploy. Set `DATABASE_SSL=true` if your database provider requires it. The frontend build goes to `dist` and Vercel routes `/health` and `/notes` to the API function. Verify `/health` returns `{"status":"ok","sync":"polling"}`, then open the app and confirm the starter notes load. Vercel refreshes notes every five seconds. Local and Render servers use Socket.IO for immediate updates.
+Import the repository as a Vite project. Connect a PostgreSQL database to the Vercel project, then redeploy. The API accepts the integration’s `DATABASE_URL` or `POSTGRES_URL`. Set `DATABASE_SSL=true` if your database provider requires it. The frontend build goes to `dist` and Vercel routes `/health` and `/notes` to the API function. Verify `/health` returns `{"status":"ok","sync":"polling"}`, then open the app and confirm the starter notes load. Vercel refreshes notes every five seconds. Local and Render servers use Socket.IO for immediate updates.
 
 Run `npm run dev` for local development, or use `npm run build` followed by `npm start` for a local production build. Vite preview serves the built frontend and needs the NoteNest backend running alongside it.
 
