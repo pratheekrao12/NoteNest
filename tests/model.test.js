@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {validateNote,makeNote,workspaceValid,seedNotes} from '../server/model.js';
+const sample={title:' Test ',content:'hello',tags:['a','a'],colour:'mint',pinned:false};
+test('normalises title and tags',()=>assert.deepEqual(validateNote(sample),{...sample,title:'Test',tags:['a']}));
+test('rejects missing title',()=>assert.throws(()=>validateNote({...sample,title:''}),/Title/));
+test('rejects invalid tags',()=>assert.throws(()=>validateNote({...sample,tags:[null]}),/tags/));
+test('rejects invalid colour and pin',()=>{assert.throws(()=>validateNote({...sample,colour:'bad'}));assert.throws(()=>validateNote({...sample,pinned:'yes'}));});
+test('rejects oversized note',()=>assert.throws(()=>validateNote({...sample,content:'a'.repeat(20001)})));
+test('generated ids are unique',()=>assert.notEqual(makeNote(sample).id,makeNote(sample).id));
+test('validates workspace key',()=>{assert.equal(workspaceValid('a'.repeat(32)),true);assert.equal(workspaceValid('../secret'),false);});
+test('seed contains pinned and unpinned notes',()=>{const a=seedNotes();assert.ok(a.some(n=>n.pinned));assert.ok(a.some(n=>!n.pinned));});
