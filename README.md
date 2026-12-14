@@ -76,9 +76,15 @@ npm run test:integration
 
 Unit/storage tests run without npm dependencies on Node 22.13+. Integration tests require dependencies and start their own temporary server with an in-memory database. See `docs/TESTING.md` for manual browser checks and verified/unverified status.
 
-## Deployment (when ready)
+## Deploy to Vercel
 
-No deployment has been performed. `render.yaml` provides an optional Render blueprint for a single Node web service and PostgreSQL database. Review the provider's current pricing and service availability before provisioning anything. Alternatively choose a Node hosting provider with a persistent filesystem and set `SQLITE_PATH` to a durable volume. Use one server instance for Socket.IO; multiple instances would require a shared Socket.IO adapter. Build command: `npm install && npm run build`; start command: `npm start`. Set `NODE_ENV=production` and either `DATABASE_URL` or a persistent `SQLITE_PATH`. Set `DATABASE_SSL=true` if required by your database provider, keeping certificate verification enabled. The server uses `PORT` from the host and exposes `/health`.
+Import the repository as a Vite project. Connect a PostgreSQL database and set its connection string as `DATABASE_URL` in the Vercel project environment, then redeploy. Set `DATABASE_SSL=true` if your database provider requires it. The frontend build goes to `dist` and Vercel routes `/health` and `/notes` to the API function. Verify `/health` returns `{"status":"ok","sync":"polling"}`, then open the app and confirm the starter notes load. Vercel refreshes notes every five seconds. Local and Render servers use Socket.IO for immediate updates.
+
+Run `npm run dev` for local development, or use `npm run build` followed by `npm start` for a local production build. Vite preview serves the built frontend and needs the NoteNest backend running alongside it.
+
+## Deploy to Render
+
+`render.yaml` provides an optional Render blueprint for a single Node web service and PostgreSQL database. Review the provider's current pricing and service availability before provisioning anything. Alternatively choose a Node hosting provider with a persistent filesystem and set `SQLITE_PATH` to a durable volume. Use one server instance for Socket.IO; multiple instances would require a shared Socket.IO adapter. Build command: `npm install && npm run build`; start command: `npm start`. Set `NODE_ENV=production` and either `DATABASE_URL` or a persistent `SQLITE_PATH`. Set `DATABASE_SSL=true` if required by your database provider, keeping certificate verification enabled. The server uses `PORT` from the host and exposes `/health`.
 
 This is a coursework app, not a hardened multi-tenant product. Do not put sensitive notes in a demo. Public production usage would require quotas, authentication/authorization beyond the private link, abuse controls, backups and monitoring.
 

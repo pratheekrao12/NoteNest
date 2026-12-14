@@ -1,25 +1,23 @@
-import express from 'express';
 import {createServer} from 'node:http';
 import {Server} from 'socket.io';
-import {resolve} from 'node:path';
+import {createApp} from './app.js';
 import {createStore} from './store.js';
-import {validateNote,makeNote,workspaceValid} from './model.js';
-const app=express(), server=createServer(app), io=new Server(server);
-const db=await createStore(process.env.DATABASE_URL);
-app.disable('x-powered-by');app.use(express.json({limit:'128kb'}));
-app.use((req,res,next)=>{res.set('X-Content-Type-Options','nosniff');res.set('Referrer-Policy','no-referrer');next();});
-app.get('/health',(req,res)=>res.json({status:'ok'}));
-app.use('/notes',(req,res,next)=>{const w=req.get('x-workspace');if(!workspaceValid(w))return res.status(400).json({error:'A valid workspace key is required.'});req.workspace=w;res.set('Cache-Control','no-store');next();});
-io.use((socket,next)=>workspaceValid(socket.handshake.auth.workspace)?next():next(Error('Invalid workspace')));
-io.on('connection',socket=>socket.join(socket.handshake.auth.workspace));
-const notify=w=>io.to(w).emit('notes:changed');
-const invalid=(res,e)=>res.status(400).json({error:e.message});
-app.get('/notes',async(req,res)=>res.json(await db.list(req.workspace)));
-app.post('/notes',async(req,res)=>{let note;try{note=makeNote(req.body);}catch(e){return invalid(res,e);}const n=await db.add(req.workspace,note);notify(req.workspace);res.status(201).json(n);});
-app.put('/notes/:id',async(req,res)=>{let values;try{values=validateNote(req.body);}catch(e){return invalid(res,e);}const n=await db.update(req.workspace,req.params.id,values);if(!n)return res.status(404).json({error:'Note not found.'});notify(req.workspace);res.json(n);});
-app.delete('/notes/:id',async(req,res)=>{if(!await db.remove(req.workspace,req.params.id))return res.status(404).json({error:'Note not found.'});notify(req.workspace);res.status(204).end();});
-app.use('/notes',(req,res)=>res.status(404).json({error:'Unknown notes endpoint.'}));
-app.use(express.static(resolve('dist')));
-app.get('/',(req,res)=>res.sendFile(resolve('dist/index.html')));
-app.use((err,req,res,next)=>{if(res.headersSent)return next(err);if(err.type==='entity.parse.failed')return res.status(400).json({error:'Invalid JSON.'});if(err.status===413)return res.status(413).json({error:'Request too large.'});console.error(err);res.status(500).json({error:'Something went wrong. Please try again.'});});
-server.listen(process.env.PORT||3000,'0.0.0.0',()=>console.log('NoteNest listening'));
+import {workspaceValid} from './model.js';
+
+const db = await createStore(process.env.DATABASE_URL);
+const app = createApp({
+  getStore: () => db,
+  notify: workspace => io.to(workspace).emit('notes:changed'),
+  serveFrontend: true,
+});
+const server = createServer(app);
+const io = new Server(server);
+
+io.use((socket, next) => workspaceValid(socket.handshake.auth.workspace)
+  ? next()
+  : next(Error('Invalid workspace')));
+io.on('connection', socket => socket.join(socket.handshake.auth.workspace));
+
+server.listen(Number(process.env.PORT || 3000), process.env.HOST || '0.0.0.0', () => {
+  console.log('NoteNest listening');
+});

@@ -1,0 +1,8 @@
+{
+  "framework": "vite",
+  "rewrites": [
+    { "source": "/health", "destination": "/api/notenest?endpoint=health" },
+    { "source": "/notes", "destination": "/api/notenest?endpoint=notes" },
+    { "source": "/notes/:id", "destination": "/api/notenest?endpoint=notes&id=:id" }
+  ]
+}

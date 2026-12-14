@@ -1,2 +1,12 @@
-import {defineConfig} from 'vite';
-export default defineConfig({server:{proxy:{'/notes':'http://localhost:3000','/health':'http://localhost:3000','/socket.io':{target:'http://localhost:3000',ws:true}}}});
+import {defineConfig, loadEnv} from 'vite';
+
+export default defineConfig(({mode}) => {
+  const {PORT = '3000'} = loadEnv(mode, process.cwd(), 'PORT');
+  const target = `http://127.0.0.1:${PORT}`;
+  const proxy = {
+    '/notes': target,
+    '/health': target,
+    '/socket.io': {target, ws: true},
+  };
+  return {server: {proxy}, preview: {proxy}};
+});
